@@ -1,0 +1,7 @@
+/Users/prateeksingh/Work/akka-assignment-projects/akka-workshop/my-bookmark-service/src/main/java/com/mytraining/bookmark/api/BookmarkEndpoint.java
+/Users/prateeksingh/Work/akka-assignment-projects/akka-workshop/my-bookmark-service/src/main/java/com/mytraining/bookmark/consumers/BookmarkAuditConsumer.java
+/Users/prateeksingh/Work/akka-assignment-projects/akka-workshop/my-bookmark-service/src/main/java/com/mytraining/bookmark/domain/commands/BookmarkCommands.java
+/Users/prateeksingh/Work/akka-assignment-projects/akka-workshop/my-bookmark-service/src/main/java/com/mytraining/bookmark/domain/entities/BookmarkEntity.java
+/Users/prateeksingh/Work/akka-assignment-projects/akka-workshop/my-bookmark-service/src/main/java/com/mytraining/bookmark/domain/events/BookmarkEvent.java
+/Users/prateeksingh/Work/akka-assignment-projects/akka-workshop/my-bookmark-service/src/main/java/com/mytraining/bookmark/domain/model/Bookmark.java
+/Users/prateeksingh/Work/akka-assignment-projects/akka-workshop/my-bookmark-service/src/main/java/com/mytraining/bookmark/views/ActiveBookmarksView.java

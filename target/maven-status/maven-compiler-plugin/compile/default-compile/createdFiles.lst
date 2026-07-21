@@ -1,0 +1,16 @@
+com/mytraining/bookmark/views/ActiveBookmarksView$ActiveBookmarks.class
+com/mytraining/bookmark/domain/model/Bookmark.class
+com/mytraining/bookmark/consumers/BookmarkAuditConsumer.class
+com/mytraining/bookmark/domain/entities/BookmarkEntity.class
+com/mytraining/bookmark/domain/events/BookmarkEvent.class
+com/mytraining/bookmark/domain/events/BookmarkEvent$BookmarkAdded.class
+com/mytraining/bookmark/views/ActiveBookmarksView$ActiveBookmarksUpdater.class
+com/mytraining/bookmark/domain/events/BookmarkEvent$BookmarkArchived.class
+com/mytraining/bookmark/domain/commands/BookmarkCommands.class
+META-INF/akka-javasdk-components.conf
+com/mytraining/bookmark/api/BookmarkEndpoint$AddBookmarkRequest.class
+com/mytraining/bookmark/views/ActiveBookmarksView$BookmarkRow.class
+com/mytraining/bookmark/domain/commands/BookmarkCommands$ArchiveBookmark.class
+com/mytraining/bookmark/domain/commands/BookmarkCommands$AddBookmark.class
+com/mytraining/bookmark/api/BookmarkEndpoint.class
+com/mytraining/bookmark/views/ActiveBookmarksView.class
