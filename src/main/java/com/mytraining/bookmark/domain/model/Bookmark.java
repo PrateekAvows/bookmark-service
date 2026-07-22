@@ -16,4 +16,8 @@ public record Bookmark(
   public Bookmark archive() {
     return new Bookmark(bookmarkId, url, title, true, createdAt);
   }
+
+  public Bookmark unarchive() {
+    return new Bookmark(bookmarkId, url, title, false, createdAt);
+  }
 }

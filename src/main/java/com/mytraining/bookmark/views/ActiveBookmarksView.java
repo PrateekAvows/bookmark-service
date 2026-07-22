@@ -13,6 +13,7 @@ import akka.javasdk.view.View;
 import com.mytraining.bookmark.domain.entities.BookmarkEntity;
 import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkAdded;
 import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkArchived;
+import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkUnarchived;
 
 @ComponentId("active-bookmarks-view")
 public class ActiveBookmarksView extends View {
@@ -26,6 +27,10 @@ public class ActiveBookmarksView extends View {
 
     public BookmarkRow archive() {
       return new BookmarkRow(bookmarkId, url, title, true, createdAt);
+    }
+
+    public BookmarkRow unarchive() {
+      return new BookmarkRow(bookmarkId, url, title, false, createdAt);
     }
   }
 
@@ -51,6 +56,10 @@ public class ActiveBookmarksView extends View {
 
     public Effect<BookmarkRow> onEvent(BookmarkArchived event) {
       return effects().updateRow(rowState().archive());
+    }
+
+    public Effect<BookmarkRow> onEvent(BookmarkUnarchived event) {
+      return effects().updateRow(rowState().unarchive());
     }
   }
 }
