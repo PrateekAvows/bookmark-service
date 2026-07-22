@@ -7,9 +7,12 @@ import org.junit.jupiter.api.Test;
 import akka.javasdk.testkit.EventSourcedTestKit;
 
 import com.mytraining.bookmark.domain.commands.BookmarkCommands.AddBookmark;
+import com.mytraining.bookmark.domain.commands.BookmarkCommands.AddBookmarkResult;
 import com.mytraining.bookmark.domain.commands.BookmarkCommands.ArchiveBookmark;
+import com.mytraining.bookmark.domain.commands.BookmarkCommands.UnarchiveBookmark;
 import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkAdded;
 import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkArchived;
+import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkUnarchived;
 import com.mytraining.bookmark.domain.model.Bookmark;
 
 class BookmarkEntityTest {
@@ -23,7 +26,7 @@ class BookmarkEntityTest {
     var result = testKit.method(BookmarkEntity::add)
         .invoke(new AddBookmark("https://akka.io", "Akka"));
 
-    assertThat(result.getReply()).isEqualTo(BOOKMARK_ID);
+    assertThat(result.getReply()).isEqualTo(AddBookmarkResult.CREATED);
 
     var event = result.getNextEventOfType(BookmarkAdded.class);
     assertThat(event.bookmarkId()).isEqualTo(BOOKMARK_ID);
@@ -33,6 +36,31 @@ class BookmarkEntityTest {
     var state = (Bookmark) result.getUpdatedState();
     assertThat(state.bookmarkId()).isEqualTo(BOOKMARK_ID);
     assertThat(state.archived()).isFalse();
+  }
+
+  @Test
+  void treatsAnExactAddRetryAsSuccess() {
+    var testKit = EventSourcedTestKit.of(BOOKMARK_ID, BookmarkEntity::new);
+    var command = new AddBookmark("https://akka.io", "Akka");
+
+    testKit.method(BookmarkEntity::add).invoke(command);
+    var retried = testKit.method(BookmarkEntity::add).invoke(command);
+
+    assertThat(retried.getReply()).isEqualTo(AddBookmarkResult.ALREADY_CREATED);
+    assertThat(retried.didPersistEvents()).isFalse();
+  }
+
+  @Test
+  void rejectsDifferentDataForAnExistingBookmark() {
+    var testKit = EventSourcedTestKit.of(BOOKMARK_ID, BookmarkEntity::new);
+    testKit.method(BookmarkEntity::add)
+        .invoke(new AddBookmark("https://akka.io", "Akka"));
+
+    var result = testKit.method(BookmarkEntity::add)
+        .invoke(new AddBookmark("https://example.com", "Example"));
+
+    assertThat(result.getReply()).isEqualTo(AddBookmarkResult.BOOKMARK_ID_CONFLICT);
+    assertThat(result.didPersistEvents()).isFalse();
   }
 
   @Test
@@ -74,5 +102,46 @@ class BookmarkEntityTest {
         .invoke(new ArchiveBookmark());
     assertThat(repeated.getReply()).isEqualTo("ALREADY_ARCHIVED");
     assertThat(repeated.didPersistEvents()).isFalse();
+  }
+
+  @Test
+  void unarchivesBookmark() {
+    var testKit = EventSourcedTestKit.of(BOOKMARK_ID, BookmarkEntity::new);
+
+    testKit.method(BookmarkEntity::add)
+        .invoke(new AddBookmark("https://akka.io", "Akka"));
+
+    testKit.method(BookmarkEntity::archive)
+        .invoke(new ArchiveBookmark());
+
+    var result = testKit.method(BookmarkEntity::unarchive)
+        .invoke(new UnarchiveBookmark());
+
+    assertThat(result.getReply()).isEqualTo("UNARCHIVED");
+
+    var event = result.getNextEventOfType(BookmarkUnarchived.class);
+    assertThat(event.bookmarkId()).isEqualTo(BOOKMARK_ID);
+
+    var state = (Bookmark) result.getUpdatedState();
+    assertThat(state.archived()).isFalse();
+  }
+
+  @Test
+  void handlesUnarchiveWithoutCreatingExtraEvents() {
+    var missingTestKit = EventSourcedTestKit.of(BOOKMARK_ID, BookmarkEntity::new);
+    var missing = missingTestKit.method(BookmarkEntity::unarchive)
+        .invoke(new UnarchiveBookmark());
+
+    assertThat(missing.isError()).isTrue();
+    assertThat(missing.getError()).isEqualTo("Bookmark does not exist");
+
+    var activeTestKit = EventSourcedTestKit.of(BOOKMARK_ID, BookmarkEntity::new);
+    activeTestKit.method(BookmarkEntity::add)
+        .invoke(new AddBookmark("https://akka.io", "Akka"));
+    var active = activeTestKit.method(BookmarkEntity::unarchive)
+        .invoke(new UnarchiveBookmark());
+
+    assertThat(active.getReply()).isEqualTo("ALREADY_ACTIVE");
+    assertThat(active.didPersistEvents()).isFalse();
   }
 }

@@ -8,6 +8,7 @@ import com.mytraining.bookmark.domain.entities.BookmarkEntity;
 import com.mytraining.bookmark.domain.events.BookmarkEvent;
 import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkAdded;
 import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkArchived;
+import com.mytraining.bookmark.domain.events.BookmarkEvent.BookmarkUnarchived;
 
 @ComponentId("bookmark-audit-consumer")
 @Consume.FromEventSourcedEntity(BookmarkEntity.class)
@@ -24,6 +25,9 @@ public class BookmarkAuditConsumer extends Consumer {
       case BookmarkArchived archived -> audit(
           "bookmark.archived id=" + archived.bookmarkId()
               + " archivedAt=" + archived.archivedAt());
+      case BookmarkUnarchived unarchived -> audit(
+          "bookmark.unarchived id=" + unarchived.bookmarkId()
+              + " unarchivedAt=" + unarchived.unarchivedAt());
     };
   }
 
